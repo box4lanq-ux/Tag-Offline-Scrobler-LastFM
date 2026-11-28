@@ -1,0 +1,276 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.IO;
+using System.Windows.Forms;
+using Id3Lib;
+using Mp3Lib;
+
+namespace toslfm
+{
+    class MP3TagCont
+    {
+        protected string fullPath;
+        protected string fileName;
+        protected string artist;
+        protected string song;
+        protected string album;
+        protected string year;
+        protected string comment;
+        protected string genre;
+        protected string trackNr;
+        protected string extension;
+        protected double _lenght=0;
+        private int encodNonUni = 0;
+
+        private Encoding dos = Encoding.GetEncoding(1252);
+        private Encoding win;
+
+        public MP3TagCont(string _nonUni)
+        {
+            fullPath = "";
+            fileName = "";
+            artist = "";
+            song = "";
+            album = "";
+            year = "";
+            comment = "";
+            genre = "";
+            trackNr = "";
+            extension = "";
+        }
+
+        public MP3TagCont(string fileMp3Path, string _nonUni)
+        {
+            // защита от незаполненного поля Non Unicode language
+            try
+            {
+                encodNonUni = int.Parse(_nonUni.Substring(_nonUni.Length - 4, 4));
+            }
+            catch
+            {
+                encodNonUni = 1252;
+            }
+            //  для перекодировки ASCII в UNICODE
+            win = Encoding.GetEncoding(encodNonUni);
+
+            //FrameModel fm = readID3Tag(fileMP3);
+            //string tmpSrt="";
+            Mp3File mp3file = null;
+            TagHandler th = null;
+            try
+            {
+                mp3file = new Mp3File(fileMp3Path);
+                th = new TagHandler(mp3file.TagModel);
+            }
+            catch(Exception e)
+            {
+                //this = null;
+                MessageBox.Show("Error with file " + fileMp3Path + ".\n" + e.Message);
+            }
+            
+
+            if (th != null)
+            {
+                
+                song = th.Song;
+                artist = th.Artist;
+                album = th.Album;
+                year = th.Year;
+                comment = th.Comment;
+                //genre = th.Genre;
+                trackNr = th.Track;
+                _lenght = mp3file.Audio.Duration;
+                
+                #region old code
+                //foreach (FrameBase frameBase in fm.Frames)
+                //{
+                //    string s="";
+                //    if (frameBase is FrameText)
+                //    {
+                //        FrameText frameType = (FrameText)frameBase;
+                //        s = frameType.TextCode.ToString();
+                //    }
+                //    if (frameBase is FrameFullText)
+                //    {
+                //        FrameFullText frameType = (FrameFullText)frameBase;
+                //        s = frameType.TextCode.ToString();
+                //    }
+
+                //    switch (frameBase.Tag)
+                //    {
+                //        case "TIT2":
+                //            {
+                //                song = frameBase.ToString();
+                //                if (s == "ASCII" && song != null) song = win.GetString(dos.GetBytes(song));
+                //                break;
+                //            }
+                //        case "TPE1":
+                //            {
+                //                artist = frameBase.ToString();
+                //                if (s == "ASCII" && artist != null) artist = win.GetString(dos.GetBytes(artist));
+                //                break;
+                //            }
+                //        case "TALB":
+                //            {
+                //                album = frameBase.ToString();
+                //                if (s == "ASCII" && album!=null) album = win.GetString(dos.GetBytes(album));
+                //                break;
+                //            }
+                //        case "TYER":
+                //            {
+                //                year = frameBase.ToString();
+                //                break;
+                //            }
+                //        /*case "TCOM":
+                //            {
+                //                this._textBoxComposer.Text = frameBase.ToString();
+                //                this._textBoxComposer.Tag = frameBase;
+                //                break;
+                //            }*/
+                //        case "TCON":
+                //            {
+                //                genre = frameBase.ToString();
+                //                break;
+                //            }
+                //        case "TRCK":
+                //            {
+                //                trackNr = frameBase.ToString();
+                //                break;
+                //            }
+                //        /*case "USLT":
+                //            {
+                //                FrameFullText lcFrame = (FrameFullText)(frameBase);
+                //                this._textBoxLyrics.Text = lcFrame.Text;
+                //                //TODO: add --> lcFrame.Language;
+                //                this._textBoxLyrics.Tag = frameBase;
+                //                break;
+                //            }*/
+                //        case "COMM":
+                //            {
+                //                FrameFullText lcFrame = (FrameFullText)(frameBase);
+                //                comment = lcFrame.Text;
+                //                if (s == "ASCII" && comment!=null) comment = win.GetString(dos.GetBytes(comment));
+                //                //TODO: add --> lcFrame.Language;
+                //                //this._textBoxComments.Tag = frameBase;
+                //                break;
+                //            }
+                //        /*case "APIC":
+                //            {
+                //                FramePicture picFrame = (FramePicture)frameBase;
+                //                if (picFrame.PictureData != null)
+                //                {
+                //                    Stream stream = new MemoryStream(picFrame.PictureData, false);
+                //                    this._artPictureBox.Image = Image.FromStream(stream);
+                //                    this._artPictureBox.Tag = frameBase;
+                //                }
+                //                break;
+                //            }*/
+                //    }
+                //}
+                #endregion
+                fullPath = fileMp3Path;
+
+                int y = 0;
+                y = fullPath.LastIndexOf("\\");
+                fileName = fullPath.Substring(y + 1);
+                y = fileName.LastIndexOf(".");
+                fileName = fileName.Substring(0, y);
+
+                y = fullPath.LastIndexOf(".");
+                extension = fullPath.Substring(y + 1);
+            }   
+        }
+        //----------------------------------------------------------------------
+        public string Song
+        {
+            get { return (song); }
+        }
+        //----------------------------------------------------------------------
+        public string Artist
+        {
+            get { return (artist); }
+        }
+        //----------------------------------------------------------------------
+        public string Album
+        {
+            get { return (album); }
+        }
+        //----------------------------------------------------------------------
+        public string Comment
+        {
+            get { return (comment); }
+        }
+        //----------------------------------------------------------------------
+        public string FullPath
+        {
+            get { return (fullPath); }
+        }
+        //----------------------------------------------------------------------
+        public string Genre
+        {
+            get { return (genre); }
+        }
+        //----------------------------------------------------------------------
+        public string TrackNr
+        {
+            get { return (trackNr); }
+        }
+        //----------------------------------------------------------------------
+        public string Year
+        {
+            get { return (year); }
+        }
+        //----------------------------------------------------------------------
+        public string FileName
+        {
+            get
+            {
+                return (fileName);
+            }
+        }
+        //----------------------------------------------------------------------
+        public string Extension
+        {
+            get { return (extension); }
+        }
+        //----------------------------------------------------------------------
+        public double Lenght
+        {
+            get
+            { return _lenght; }
+        }
+
+
+        protected virtual FrameModel readID3Tag(string file)
+        {   // анализ файла на id3tag
+            FileStream stream = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+			FrameModel tagModel = null;
+			try
+			{
+                tagModel = FrameManager.Deserialize(stream);
+			}
+			catch(Exception)
+			{
+				try
+				{
+					ID3v1 id3v1 = new ID3v1();
+					id3v1.Deserialize(stream);
+					//tagModel = id3v1.
+				}
+				catch
+                {
+                    return (null);
+                }
+			}
+			finally
+			{
+				stream.Close();
+			}
+            return (tagModel);
+        }
+
+        
+    }
+}

@@ -1,0 +1,156 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.IO;
+using System.Windows.Forms;
+
+namespace toslfm
+{
+    class mp3List
+    {
+        private ListView mp3ListForm; //=new ListView();
+        protected int lenght = 0;
+        protected string fPath="";
+
+        public mp3List()
+        {   
+        }
+
+        
+        //----------------------------------------------------------------------
+        public int Lenght
+        {    // количество элементов в списке - пока не знаю зачем
+            get
+            {
+                return (lenght);
+            }
+        }
+        //----------------------------------------------------------------------
+        public string Path
+        {
+            get { return (fPath); }
+        }
+        //----------------------------------------------------------------------
+        public void mp3ListOld(ListView _mp3ListForm, string curDir)
+        {
+            mp3ListForm = _mp3ListForm;
+
+            //- new
+            string[] dirs = Directory.GetDirectories(curDir);
+
+            // сначала удаляем все предыдущие элементы в списке
+            foreach (ListViewItem lvis in mp3ListForm.Items)
+            {
+                mp3ListForm.Items.Remove(lvis);
+            }
+
+            foreach (var dir in dirs)
+            {
+                InitMP3List(dir);
+            }
+            //-----
+            //old: InitMP3List(curDir);
+        }
+
+        public mp3List(ListView ListForm, string curDir, bool isFirst)
+        {
+            mp3ListForm = ListForm;
+            DirsRead(mp3ListForm, curDir, isFirst);
+        }
+
+        private void DirsRead(ListView mp3ListForm, string curDir, bool isFirst)
+        {
+            //mp3ListFormCurr = mp3ListForm;
+            startForm.SetStatusLabel("Processing " + curDir);
+            //- new
+            
+            // сначала удаляем все предыдущие элементы в списке
+            //if (isFirst)
+            //{
+            //    foreach (ListViewItem lvis in mp3ListForm.Items)
+            //    {
+            //        mp3ListForm.Items.Remove(lvis);
+            //    }
+            //}
+
+            InitMP3List(curDir);
+            if (startForm.IncludeSubDirs)
+            {
+                string[] dirs = Directory.GetDirectories(curDir);
+                foreach (var dir in dirs)
+                {
+                    //InitMP3List(dir);
+                    //mp3List(mp3ListForm, dir, false);
+                    DirsRead(mp3ListForm, dir, false);
+                }
+            }
+            //-----
+            //old: InitMP3List(curDir);
+            startForm.SetStatusLabel("");
+        }
+        //------------------------------
+        private int InitMP3List(string direct)
+        {
+           // mp3ListForm.BeginUpdate();
+
+            //// сначала удаляем все предыдущие элементы в списке
+            //foreach (ListViewItem lvis in mp3ListForm.Items)
+            //{
+            //    mp3ListForm.Items.Remove(lvis);
+            //}
+
+            // добавляем новые
+            FileInfo[] fileArray;
+            int fileCount=0;
+
+            try
+            {
+                DirectoryInfo di = new DirectoryInfo(direct);
+                fileArray=di.GetFiles("*.mp3");
+            }
+            catch
+            {
+               // mp3ListForm.EndUpdate();
+                return(-1);
+            }
+
+            foreach(FileInfo fi in fileArray)
+            {
+                ListViewItem lvi = new ListViewItem(fi.Name);
+                lvi.SubItems.Add(direct+"\\"+ fi.Name);
+                mp3ListForm.Items.Add(direct + "\\" + fi.Name);
+                //mp3ListForm.Items.Add(lvi);
+
+                fileCount+=1;
+            }
+            //mp3ListForm.EndUpdate();
+
+            this.lenght = fileCount;    // может будет неправильно - может будут накопленные файлы
+            this.fPath = direct;
+            return(fileCount);
+        }
+        //----------------------------------------------------------------------
+        public virtual void SelectAll(string direct, bool YN)
+        {   // выделяем все элементы в списке
+            foreach(ListViewItem lvi in mp3ListForm.Items)
+            {
+                lvi.Checked = YN;
+            }
+        }
+        //----------------------------------------------------------------------
+        public virtual string SelectedFile
+        {   // получаем элемент, на котором стоит курсор
+            get
+            {
+                ListView.SelectedIndexCollection indexes = this.mp3ListForm.SelectedIndices;
+                string nameSelected = "";
+                foreach (int index in indexes)
+                {
+                    nameSelected= this.mp3ListForm.Items[index].SubItems[1].Text;
+                }
+                return (nameSelected);
+            }
+        }
+    }
+}
